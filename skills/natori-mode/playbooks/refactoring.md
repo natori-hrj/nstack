@@ -1,6 +1,6 @@
 # refactoring
 
-Record behavior with existing tests or a focused baseline. Migrate callers and simplify the structure in small steps. Recheck the original behavior.
+Use existing behavioral checks or pin missing coverage before moving code. Find a layer, branch or duplicated decision you can remove. Migrate its callers in small steps and recheck the same behavior through the normal entry point.
 
 ## Workspace cleanup
 

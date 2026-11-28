@@ -149,6 +149,9 @@ func TestPortableReviewContract(t *testing.T) {
 						verdict["findings"] = []Evidence{{"location": "value.txt", "evidence": "actual", "expected": "correct", "impact": "incorrect output"}}
 					}
 					if c.flag != "--review-only" {
+						if !strings.Contains(req.Prompt, "return an empty previous array") || strings.Contains(req.Prompt, "Registry: ") {
+							t.Fatal("first tracked review should ask for an empty previous array without registry instructions")
+						}
 						verdict["previous"] = []Evidence{}
 					}
 					raw, err := json.Marshal(verdict)

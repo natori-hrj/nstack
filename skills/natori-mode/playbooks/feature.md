@@ -1,5 +1,3 @@
 # feature
 
-Before implementation, identify the normal entry point, representative inputs and observable expected results, including affected failure paths. Define an executable acceptance check. Choose a focused RED/GREEN cycle when it clarifies a meaningful regression or feature contract. Existing checks or a small experiment can establish the baseline. Use `blast-radius` for cross-boundary changes and deliver one verifiable slice at a time.
-
-Run the normal entry point on the final candidate.
+Cover representative inputs and affected failure paths through the normal entry point. Use `tdd` when a failing check clarifies the contract. Deliver one verifiable slice at a time and run the entry point on the final candidate.

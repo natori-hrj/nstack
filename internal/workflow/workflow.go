@@ -415,7 +415,7 @@ func (w *workflow) review(ctx context.Context, scratch string, attempt int, cand
 		"reproduction if feasible), expected behavior and impact for each. Use blocked for "+
 		"insufficient evidence or required contract decisions; use pass when the contract holds.\n\n"+
 		"Task and acceptance criteria:\n%s", candidate, w.base, w.task)
-	if w.registry != nil {
+	if len(w.registry) != 0 {
 		registry, err := json.Marshal(w.registry)
 		if err != nil {
 			return review, nil, err
@@ -425,6 +425,8 @@ func (w *workflow) review(ctx context.Context, scratch string, attempt int, cand
 			"and candidate-specific evidence. Keep the ID for the same defect even if the location " +
 			"or reproduction changes. If equivalence or resolution cannot be determined use uncertain. " +
 			"A pass requires all previous findings resolved and no new findings. Registry: " + string(registry)
+	} else if w.registry != nil {
+		prompt += "\n\nNo previous findings; return an empty previous array."
 	}
 	path := w.stagePath(attempt, "review")
 	result, err := w.runTurn(ctx, TurnRequest{checkout.directory, w.reviewer, prompt, path, reviewSchema(w.registry != nil)})

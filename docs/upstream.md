@@ -4,6 +4,8 @@
 
 nstack is an independent Codex adaptation of Lauren Tan (Poteto)’s [pstack 0.15.48](https://github.com/cursor/plugins/tree/b7b93c36be9bcc36a74db438e0fd385d660bc559/pstack), pinned at revision `b7b93c36be9bcc36a74db438e0fd385d660bc559`. The 12 principle `SKILL.md` files retain their original text. The other skills and playbooks are shortened Codex adaptations of upstream workflows. The adapter follows upstream’s Claude Code approach of mapping host terms and capabilities. Upstream generators, hooks, Bun tools, and the PR watcher are outside the distribution.
 
+Codebase First applies upstream’s behavior pin and subtraction to the real code and brief before editing. The router adopts upstream’s autonomy for reversible work within authorization, while project rules still govern delivery and other protected actions. Use the host’s own session, permission and discovery tools when they meet the contract; keep the Codex adapter for the automated contract it enforces.
+
 ## Port comparison
 
 The public archives were inspected at the pinned revisions below. The comparison covered README files, manifests, model routing, execution, and validation. No port executables were run or incorporated.

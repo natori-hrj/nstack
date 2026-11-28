@@ -342,10 +342,9 @@ func fixtureMessage(state, p object, cwd, scenario string) string {
 	fmt.Fprintf(os.Stderr, "fixture review checkout:\n%s\n%s\n", sha, cwd)
 	_, tracked := p["outputSchema"].(object)["properties"].(object)["previous"]
 	var registry map[string]object
-	if tracked {
-		_, raw, _ := strings.Cut(prompt, "Registry: ")
+	if _, raw, present := strings.Cut(prompt, "Registry: "); present {
 		err := json.Unmarshal([]byte(raw), &registry)
-		fixtureCheck(err == nil, "review registry: %v", err)
+		fixtureCheck(err == nil && tracked && len(registry) != 0, "unexpected review registry: %v", err)
 	}
 	if len(registry) > 0 && scenario == "review-first-repeat" {
 		fixtureCheck(strings.Contains(registry["F1"]["initialEvidence"].(string), "input alpha") &&

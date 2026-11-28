@@ -22,7 +22,15 @@ opencode api get "/api/skill?location%5Bdirectory%5D=$location" | jq -r '.data[]
 )
 ```
 
-OpenCode discovers `skills/nstack-managed`; the atomic link selects a complete snapshot under `nstack/snapshots`. Do not also add it to `skills` in the configuration. Repeating the same stage/activate is safe; use a new ID for an upgrade and activate a previous complete ID to roll back. The installer rejects conflicts in the selected skills directory, including same-ID root Markdown files. It leaves other search roots and config untouched; it cannot prevent shadowing by project, compatible, remote, or explicitly configured sources. After `/reload` or in a fresh location, wait for discovery to load and confirm all 26 nstack IDs, including `natori-mode`, resolve to the active snapshot. If a path differs, stop and resolve the duplicate before using the workflow. Do not activate the same library at both project and user scope.
+OpenCode discovers `skills/nstack-managed`; the link selects a complete snapshot under `nstack/snapshots`. Activate a new ID to upgrade or the previous complete ID to roll back. The installer rejects same-ID conflicts in the selected directory, including root Markdown files. It leaves other search roots and configuration untouched. Avoid registering the library twice, including via explicit `skills` sources or at both project and user scope.
+
+Verify in a fresh location. To refresh an already loaded project on OpenCode 2.4.2, first confirm its server's `/openapi.json` lists the location-scoped `debug.location.evict` operation. When that project is idle, run the following from its root using `location` from the lookup above. `/reload` and `POST /api/location/reload` refresh **all** loaded locations in 2.4.2; adding a location query does not scope them.
+
+```sh
+opencode api delete "/api/debug/location?location%5Bdirectory%5D=$location"
+```
+
+Repeat the skill lookup. Wait for discovery and confirm each of the 26 IDs resolves once to its file in the active snapshot. If a path differs, resolve the conflicting source before using nstack.
 
 ## Select roles and run serially
 
