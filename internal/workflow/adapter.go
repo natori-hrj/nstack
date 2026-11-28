@@ -46,27 +46,19 @@ type TurnResult struct {
 	Evidence Evidence
 }
 
-// HarnessAdapter owns the lifecycle of its sessions and processes. Preflight
+// Adapter owns the lifecycle of its sessions and processes. Preflight
 // must verify the requested role, read-only isolation, and quality-gate policy.
 // Run must verify the effective role and permissions, and return only after a
 // completed turn. A nonempty schema requires native schema enforcement.
 // Missing capabilities, reroutes and uncertain terminal states must return
 // errors. Cancellation must stop owned work before returning.
-type HarnessAdapter interface {
+type Adapter interface {
 	Name() string
 	Preflight(ctx context.Context, directory string, reviewer Role, evidence string) (Evidence, error)
 	Run(context.Context, TurnRequest) (TurnResult, error)
-}
-
-// GateRunner enforces the allowed scratch/workspace writes and network policy
-// and stops owned commands on cancellation.
-type GateRunner interface {
+	// Gate enforces the allowed writes and network policy and stops owned
+	// commands on cancellation.
 	Gate(context.Context, GateRequest) (GateResult, error)
-}
-
-type Adapter interface {
-	HarnessAdapter
-	GateRunner
 }
 
 type AdapterFactory func(timeout time.Duration) (Adapter, error)
