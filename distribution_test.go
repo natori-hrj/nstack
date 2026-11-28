@@ -99,7 +99,7 @@ func TestCodexDistributionMetadata(t *testing.T) {
 	if err := json.Unmarshal(readFile(t, manifest), &plugin); err != nil {
 		t.Fatal(err)
 	}
-	if plugin.Name != "nstack" || plugin.Version != "0.4.1" || filepath.Clean(plugin.Skills) != "skills" {
+	if plugin.Name != "nstack" || plugin.Version != "0.4.2" || filepath.Clean(plugin.Skills) != "skills" {
 		t.Fatalf("invalid plugin manifest: %+v", plugin)
 	}
 	roles, err := fs.Glob(content, "examples/agents/*.toml")
