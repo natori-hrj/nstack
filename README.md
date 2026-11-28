@@ -4,7 +4,7 @@
 
 **Go deep. Build less. Verify more.**
 
-nstack is a Go-based engineering toolkit for agent-assisted development, built on Lauren Tan (Poteto)’s pstack. Its shared library contains 14 workflow skills, 12 engineering principles, and seven playbooks. Define an observable outcome, make the smallest useful change, and verify the exact candidate.
+nstack is a Go-based engineering toolkit for agent-assisted development, built on Lauren Tan (Poteto)’s pstack. Its shared library contains 14 workflow skills, 12 engineering principles, and seven playbooks. **Codebase First:** read the code and verify the brief against existing behavior before making the smallest useful change.
 
 Since v0.4.1, nstack's build, tests, CI, installer and automation use the Go implementation and shared assets. Python and PyYAML are no longer required. Published tags retain the old implementation.
 
