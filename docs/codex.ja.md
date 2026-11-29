@@ -2,7 +2,19 @@
 
 [English](codex.md)
 
-スキルは [Go バイナリ](../README.ja.md)で導入します。カスタムロールが必要なら、ステージ済みスナップショットの `examples/agents/` から必要な TOML を `${CODEX_HOME:-$HOME/.codex}/agents/` にコピーします。既存ファイルやリンクは上書きせず、モデルと推論強度は自分で選択してください。
+## チェックアウトのスキルを使う
+
+[nstack を clone](../README.ja.md#git-から使う) したら、Codex のユーザー用スキルディレクトリにリンクします。
+
+```sh
+codex_home="${CODEX_HOME:-$HOME/.codex}"
+mkdir -p "$codex_home/skills"
+ln -sT -- "$HOME/repos/nstack/skills" "$codex_home/skills/nstack"
+```
+
+管理スナップショットから移行する場合は、新しいリンクを作る前に、旧リンク `"$codex_home/skills/nstack-managed"` を探索範囲外へ移します。切り戻し用にリンク先は保持します。他に有効な nstack のスキルがあれば重複を解消し、新規セッションのスキル選択画面で `$nstack:setup-nstack` と `$nstack:natori-mode` がチェックアウトを指すことを確認します。Codex 0.172.0 では、チェックアウトのスキルに `nstack:` が付き、管理スナップショットのスキルには付きません。更新はチェックアウトで `git pull --ff-only` です。
+
+固定版を使う場合は [Go バイナリ](../README.ja.md#単一バイナリで導入)で導入できます。カスタムロールは任意です。[チェックアウトの `examples/agents/`](../examples/agents/) またはスナップショットの同じディレクトリから、必要な TOML を `${CODEX_HOME:-$HOME/.codex}/agents/` にコピーします。既存ファイルやリンクは上書きせず、モデルと推論強度は自分で選択してください。
 
 | 上流の手段 | Codex での扱い |
 |---|---|

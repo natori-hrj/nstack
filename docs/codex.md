@@ -2,7 +2,19 @@
 
 [日本語](codex.ja.md)
 
-Install the skills with the [Go binary](../README.md#install-from-the-single-binary). To set up custom roles, copy the necessary TOMLs from the staged snapshot's `examples/agents/` to `${CODEX_HOME:-$HOME/.codex}/agents/` only if the destination file and symlink are absent. Model and reasoning effort are user settings; edit existing role files only by choice.
+## Use skills from a checkout
+
+After [cloning nstack](../README.md#use-nstack-from-git), link its skills into Codex's user skill directory:
+
+```sh
+codex_home="${CODEX_HOME:-$HOME/.codex}"
+mkdir -p "$codex_home/skills"
+ln -sT -- "$HOME/repos/nstack/skills" "$codex_home/skills/nstack"
+```
+
+If you used the snapshot installer, move the old `"$codex_home/skills/nstack-managed"` link outside discovery before adding the new link. Keep its target for rollback. Remove any other active nstack source, then use the skill picker in a fresh session to confirm that `$nstack:setup-nstack` and `$nstack:natori-mode` point to the checkout. Codex 0.172.0 reports the checkout skills with the `nstack:` prefix; the managed snapshot uses unqualified names. Update the checkout with `git pull --ff-only`.
+
+For a pinned release, use the [Go binary installer](../README.md#install-from-the-single-binary) instead. Custom roles are optional: copy the TOMLs you want from [the checkout's `examples/agents/`](../examples/agents/) or the snapshot's `examples/agents/` to `${CODEX_HOME:-$HOME/.codex}/agents/` without overwriting existing files or links. Model and reasoning effort are user settings.
 
 | Upstream mechanism | Codex equivalent |
 |---|---|

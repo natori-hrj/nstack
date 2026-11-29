@@ -2,7 +2,7 @@
 
 [日本語](adapters.ja.md)
 
-The shared workflow is the Markdown under `skills/`: acceptance, protected actions, task ownership and independent review. Workflow Support provides these assets and host guidance; optional Native Automation requires a verified adapter. Project instructions and the effective permission policy govern each action.
+The shared workflow is the Markdown under `skills/`: acceptance, protected actions, task ownership and independent review. Workflow Support can read these files [directly from a checkout](../README.md#use-nstack-from-git) or from a managed snapshot. Optional Native Automation requires a verified adapter. Project instructions and the effective permission policy govern each action.
 
 | Operation | Adapter contract | Codex | OpenCode Workflow Support |
 |---|---|---|---|

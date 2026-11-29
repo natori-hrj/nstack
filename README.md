@@ -11,13 +11,35 @@ Since v0.4.1, nstack's build, tests, CI, installer and automation use the Go imp
 | Harness | Workflow Support | Native Automation |
 |---|---|---|
 | [Codex](docs/codex.md) | Skills, roles and manual workflow | Go `nstack review` and `check-role` using the Codex adapter |
-| [OpenCode v2](docs/opencode.md) | Managed skills and an operator-led workflow | Unavailable ([#12](https://github.com/natori-hrj/nstack/issues/12)) |
+| [OpenCode v2](docs/opencode.md) | Skills and an operator-led workflow | Unavailable ([#12](https://github.com/natori-hrj/nstack/issues/12)) |
 | Claude Code | Unavailable | [Deferred (#13)](https://github.com/natori-hrj/nstack/issues/13) |
 | Grok Build | Unavailable | [Deferred (#14)](https://github.com/natori-hrj/nstack/issues/14) |
 
 **Workflow Support** installs the shared instructions and documents how to apply them in a host. **Native Automation** means nstack can enforce the review and delivery contract through an adapter. OpenCode review is a separate, operator-led read-only handoff; nstack does not certify its verdict schema, parallel writer isolation, or delivery. If a mandatory automation capability is missing, stop that run.
 
+## Use nstack from Git
+
+```sh
+mkdir -p "$HOME/repos"
+git clone https://github.com/natori-hrj/nstack.git "$HOME/repos/nstack"
+```
+
+Register the checkout's `skills/` directory once: [OpenCode](docs/opencode.md#use-skills-from-a-checkout) or [Codex](docs/codex.md#use-skills-from-a-checkout). If switching from a managed snapshot, follow the host guide to keep only one active nstack source. Skills need no nstack binary or Go toolchain.
+
+Update with `git -C "$HOME/repos/nstack" pull --ff-only`. The host reads the same directory after the pull; use a fresh session if one already loaded older instructions.
+
+If you need the optional Go CLI, run it from the checkout with Go 1.25 or later:
+
+```sh
+cd "$HOME/repos/nstack"
+go run -mod=vendor ./cmd/nstack-codex --version
+```
+
+Use the same command prefix for `check-role` or `review`. For a review of another repository, pass its absolute path to `--repo` and use absolute paths for the brief and evidence directory.
+
 ## Install from the single binary
+
+Use this route if you want a pinned release or a CLI without installing Go.
 
 Use the appropriate [release asset](https://github.com/natori-hrj/nstack/releases) as `nstack` and verify its SHA-256 before running it. Linux amd64 is execution-tested; Linux arm64 is cross-built only. Other OSes are unsupported. `nstack --version` prints the version and canonical embedded asset digest.
 
@@ -65,6 +87,8 @@ sha256sum -c SHA256SUMS
 ```
 
 ## Develop and verify
+
+Maintainers can push small, verified changes directly to `main`. Open a PR when discussion or review is useful. Tag and publish a release when there is a binary worth distributing; Git users do not need a release to pick up changes.
 
 On Linux, use Git and Go with the vendored modules. A C compiler is needed for the race detector:
 

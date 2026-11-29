@@ -2,7 +2,7 @@
 
 [English](adapters.md)
 
-`skills/` の Markdown が受け入れ、操作権限、担当、独立レビューの手順を定義します。Workflow Support はこの資産とホスト別手順を提供し、任意の Native Automation には検証済みアダプターが必要です。各操作にはプロジェクトの指示と実効権限が適用されます。
+`skills/` の Markdown が受け入れ、操作権限、担当、独立レビューの手順を定義します。Workflow Support は[チェックアウト](../README.ja.md#git-から使う)または管理スナップショットから読み込めます。任意の Native Automation には検証済みアダプターが必要です。各操作にはプロジェクトの指示と実効権限が適用されます。
 
 | 操作 | アダプター契約 | Codex | OpenCode Workflow Support |
 |---|---|---|---|

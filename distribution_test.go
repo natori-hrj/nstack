@@ -196,10 +196,15 @@ printf '%s\n' "$4" >> "$INSTALL_TRACE"
 	if err := os.WriteFile(binary, []byte(stub), 0700); err != nil {
 		t.Fatal(err)
 	}
-	for _, readme := range []string{"README.md", "README.ja.md"} {
-		_, after, ok := strings.Cut(string(readFile(t, readme)), "```sh\n")
+	for _, doc := range []struct{ readme, heading string }{
+		{"README.md", "## Install from the single binary"},
+		{"README.ja.md", "## 単一バイナリで導入"},
+	} {
+		readme := doc.readme
+		_, section, found := strings.Cut(string(readFile(t, readme)), doc.heading+"\n")
+		_, after, ok := strings.Cut(section, "```sh\n")
 		block, _, closed := strings.Cut(after, "```")
-		if !ok || !closed {
+		if !found || !ok || !closed || !strings.Contains(block, "nstack install ") {
 			t.Fatalf("installation block missing in %s", readme)
 		}
 		const fullTrace = "stage\nactivate\n"

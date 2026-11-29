@@ -64,6 +64,8 @@ Give each concurrent writer a separate branch, worktree, and Codex session. Work
 
 ## Other Codex installation options
 
+For the [Git checkout setup](codex.md#use-skills-from-a-checkout), use the `nstack:` prefix in the Codex skill picker (for example, `$nstack:natori-mode`).
+
 For project scope, place skills under `.agents/skills/`, agent TOMLs under `.codex/agents/`, and both MIT notices at the project root under prefixed names.
 
 For native plugin installation, register the checkout in a local marketplace. If the checkout itself is the marketplace root, use this `.agents/plugins/marketplace.json`.
