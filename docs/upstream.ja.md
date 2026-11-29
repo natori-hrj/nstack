@@ -6,6 +6,8 @@
 
 Codebase First は、上流が重視する既存の振る舞いの固定と不要な構造の削減を、変更前のコードと依頼の照合から始めます。ルーターは上流にならい、許可済みで可逆的な作業を承認待ちにしません。納品などの保護操作はプロジェクトの規則に従います。セッション・権限・探索は契約を満たす限りホスト標準を使い、自動実行の契約を強制する Codex アダプターは維持します。
 
+[Swarm](https://github.com/cursor/plugins/blob/9e278fe4d4ecd8bfe98b1b79bf4be662efb338cc/pstack/skills/swarm/SKILL.md) と別プラグインの [Orchestrate](https://github.com/cursor/plugins/tree/9e278fe4d4ecd8bfe98b1b79bf4be662efb338cc/orchestrate) から、担当範囲の分離、依存順の起動、revision に紐づく証跡、統合前の独立検証を採用します。調整役はホスト標準のセッションと Git を使います。Cursor のクラウドワーカー、ディスパッチャー、スケジューラーは取り込みません。
+
 ## 比較
 
 固定 revision の公開アーカイブで README、マニフェスト、モデル・実行・検証の該当ファイルを比較しました。ポートのプログラムは実行していません。

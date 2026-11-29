@@ -8,7 +8,7 @@ The shared workflow is the Markdown under `skills/`: acceptance, protected actio
 |---|---|---|---|
 | Discovery | Install and invoke the same workflow. Verify the resolved skill path. | Native skills and plugins. | Standard OpenCode v2 skill discovery. |
 | Roles | Resolve the role, model, effort and effective access before dispatch. Report a missing route. | Custom agent TOMLs and active model catalog. | User-configured session roles and variants. |
-| Isolation | Require an enforced read-only reviewer and separate writable scopes for concurrent writers. | Native sandbox plus separate sessions and worktrees. | Serial workflow; operator verifies independent read-only access. |
+| Isolation | Require an enforced read-only reviewer and separate writable scopes for concurrent writers. | Native sandbox with [independent managed checkouts](codex.md#parallel-independent-tasks). | Serial writes; tool permissions alone do not prove filesystem isolation. |
 | Lifecycle | Own automated work and verify terminal state. Keep session, worktree and revision evidence. | Go adapter and native app-server. | Operator-managed sessions. |
 | Delivery | Use authorized Git and PR operations; bind evidence to the exact candidate and compare remote head. | Go workflow with explicit delivery authorization. | Operator-managed; no native verdict schema gate or automation. |
 

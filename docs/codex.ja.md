@@ -8,7 +8,7 @@
 |---|---|
 | スキル呼び出し | `$名前`。別の手順を参照する場合は対象の SKILL.md またはプレイブックを読む |
 | Task / model rules | 利用可能なネイティブサブエージェントを名前で選ぶ。ロールのモデルと推論強度は TOML |
-| 並列書き込み | 担当ごとに固有のブランチと Git worktree を割り当て、`codex -C <worktree>` で別セッションを開く |
+| 並列書き込み | [隔離の検証](#独立タスクの並列実行)を通した上で、担当ごとに別のチェックアウトと管理対象のネイティブセッションを使う |
 | 読み取り専用レビュー | 読み取り専用の親セッションから呼ぶ `nstack_review`、または `codex exec -C <worktree> --sandbox read-only -m <model>` |
 | スキーマ付き出力 | 必要なときに `codex exec --output-schema <file>` |
 | セッション再開 | `codex resume <session-id>`。非対話セッションは `codex exec resume <session-id>` |
@@ -20,7 +20,7 @@ CLI 0.172.0 のヘルプには管理 worktree 用の `--worktree` もありま�
 
 ## 検証と測定
 
-`go test -mod=vendor ./...` はスキル一覧、マニフェスト、TOML、インストール、Git と配信、Codex プロトコルの fixture を確認します。Git fixture ではチェックアウトの動作を検証します。実 Codex CLI 0.172.0 で探索・設定・サンドボックス・キャンセルを認証なしで確認するには `NSTACK_CODEX_NATIVE_TEST=offline go test -mod=vendor -v ./internal/codex -run '^TestNativeOffline'` を使います。別の `NSTACK_CODEX_NATIVE_TEST=oauth go test -mod=vendor -v ./internal/codex -run '^TestNativeOAuth$'` は既存 OAuth アカウントの利用許可を得てから実行し、使い捨てデータで Sol と Astra の応答を確認します。
+`go test -mod=vendor ./...` はスキル一覧、マニフェスト、TOML、インストール、Git と配信、Codex プロトコルの fixture を確認します。Git fixture ではチェックアウトの動作を検証します。実 Codex CLI 0.172.0 で探索・設定・サンドボックス・キャンセルを認証なしで確認するには `NSTACK_CODEX_NATIVE_TEST=offline go test -mod=vendor -count=1 -v ./internal/codex -run '^TestNativeOffline'` を使います。別の `NSTACK_CODEX_NATIVE_TEST=oauth go test -mod=vendor -count=1 -v ./internal/codex -run '^TestNativeOAuth$'` は既存 OAuth アカウントの利用許可を得てから実行し、使い捨てデータで Sol と Astra の応答を確認します。
 
 ライブでは CLI の明示的な `-m` で3モデルそれぞれが応答を完了しました。これは要求したモデル名で CLI リクエストが成功した証拠です。バックエンドの実体を独立に識別する証拠はありません。リリース前の追加検証では、ユーザー用 agents ディレクトリからネイティブのロール名を指定し、Sol と Astra の応答とセッション記録のモデル名を確認しました。Daybreak Blue は、一時環境でプログラムを指定しなかったときに `access_programs.cyber=daybreak_blue` を要求されました。認証済みの Codex の `model/list` で対象モデルの `availableAccessPrograms.cyber` に `daybreakBlue` があることを確認し、CLI 0.172.0 の `--cyber-access-program daybreak_blue` を指定した読み取り専用セッションで、ネイティブの `pstack_security` がモデル上書きなしで応答することを確認しました。アクセスプログラムの選択は利用権限を付与しません。権限が確認できない場合はそのロールの作業を止めます。
 
@@ -71,6 +71,15 @@ nstack review --authorize-host \
 納品時は Git の実効 push 先を1つに確定し、remote HEAD を検証できない場合は停止します。PR の差分は、レビュー対象の基点と候補 SHA に一致する必要があります。基点のブランチがローカルにない場合は、実行前に取得してください。レビュー専用モードで修正を求められた場合は非ゼロで終了し、`status.json` に `changes_requested` を記録します。ゲートコマンドの直前には `--` を置き、ゲートが使うツールを用意します。既存の Go バイナリ名 `nstack-codex` でも引数は同じです。
 
 TOML パーサーを同梱しています。[MIT ライセンス通知](../vendor/github.com/BurntSushi/toml/COPYING)も参照してください。
+
+## 独立タスクの並列実行
+
+1. 書き込み担当が重ならず、タスクごとに確認コマンドを定義できるものを選びます。共通の基点から別々の clone（`git clone --no-local`、Git メタデータを共有しない）、作業 ref、証跡ディレクトリを用意します。依存するタスクは前段の検証済み revision を待ちます。
+2. 書き込み担当を起動する前に、対象ホストで `NSTACK_CODEX_NATIVE_TEST=offline go test -mod=vendor -count=1 -v ./internal/codex -run '^TestNativeOffline(WorkerIsolation|Cancellation)$'` を実行します。過去のキャッシュ結果を再利用せず、現在のホストで検証するため `-count=1` を付けます。自領域への書き込み成功、兄弟領域への直接・リンク経由の書き込み拒否、キャンセル時の実プロセス回収を確認します。検証済み Codex CLI と作業領域限定のサンドボックスを使い、追加の書き込み可能なマウントやリモート exec server は使いません。検証が失敗した場合は並列書き込みを開始しません。
+3. タスクごとに上記の `nstack review` を固有のチェックアウト・依頼・作業 ref・ゲートで1回起動します。ローカル統合の検証ではリモート納品のフラグを付けません。停止時は対象の `nstack` を中断し、監視プロセスの結果を待ってからチェックアウトを確認・削除します。各実行が停止を保証するのは自分のプロセスツリーだけです。ファイルの読み取り隔離は対象外です。
+4. 終了判定と候補 SHA を集め、差分が担当ファイルに収まることを確認します。調整役のチェックアウトで検証済み差分だけを Git で統合し、影響するチェックと統合候補の独立レビューを実行します。
+
+アダプターは実装のプロンプト送信前にも、チェックアウト外にある証跡ディレクトリで、新規ファイルへの書き込みがサンドボックスで拒否されることを確認します。
 
 ## 既存候補を編集前にレビューする
 

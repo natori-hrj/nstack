@@ -239,8 +239,8 @@ func fixtureCommand(p object, scenario string) object {
 	for _, arg := range p["command"].([]any) {
 		argv = append(argv, arg.(string))
 	}
-	if policy["type"] == "readOnly" {
-		if scenario == "permission" {
+	if len(argv) > 2 && strings.Contains(argv[2], "write-denied") {
+		if policy["type"] == "readOnly" && scenario == "permission" || policy["type"] == "workspaceWrite" && scenario == "writer-permission" {
 			fixtureWrite(argv[len(argv)-1], "")
 		}
 		return object{"exitCode": 0, "stdout": "write-denied 13\n", "stderr": ""}

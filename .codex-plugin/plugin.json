@@ -1,6 +1,6 @@
 {
   "name": "nstack",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "The Codex plugin for nstack, an engineering toolkit built on pstack.",
   "license": "MIT",
   "skills": "./skills/"
