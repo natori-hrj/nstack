@@ -6,6 +6,7 @@ import (
 	"io/fs"
 	"os"
 	"os/exec"
+	"path"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -91,6 +92,43 @@ func TestDistributionCatalog(t *testing.T) {
 	if strings.Contains(swarm, "Codex") || !strings.Contains(swarm, "filesystem and process boundaries") ||
 		!strings.Contains(swarm, "Git worktree") || !strings.Contains(swarm, "separate session, branch and writable checkout") {
 		t.Fatal("swarm lost its portable ownership and isolation instructions")
+	}
+}
+
+func TestLightweightWorkflowSkills(t *testing.T) {
+	const maxBodyBytes = 1536
+	frontMatter := regexp.MustCompile(`(?ms)\A---\r?\n.*?^---(?:\r?\n|\z)`)
+	denylist := []string{
+		"UNREVIEWED_FINAL_DIFF", "finding IDs", "review budget", "provider evidence", "host entrypoint",
+	}
+
+	// Walk the source tree so new skill layouts are checked even before they are embedded.
+	source := os.DirFS(".")
+	err := fs.WalkDir(source, "skills", func(name string, entry fs.DirEntry, err error) error {
+		if err != nil || entry.IsDir() || path.Ext(name) != ".md" {
+			return err
+		}
+		data, err := fs.ReadFile(source, name)
+		if err != nil {
+			return err
+		}
+		playbook, _ := path.Match("skills/*/playbooks/*.md", name)
+		if entry.Name() == "SKILL.md" || playbook {
+			body := frontMatter.ReplaceAll(data, nil)
+			if len(body) > maxBodyBytes {
+				t.Errorf("%s body is %d bytes (limit %d bytes); split or delete text instead of raising the limit", name, len(body), maxBodyBytes)
+			}
+		}
+		text := strings.ToLower(string(data))
+		for _, phrase := range denylist {
+			if strings.Contains(text, strings.ToLower(phrase)) {
+				t.Errorf("%s contains removed workflow wording %q", name, phrase)
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
 	}
 }
 
