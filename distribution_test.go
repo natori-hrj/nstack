@@ -99,8 +99,22 @@ func TestCodexDistributionMetadata(t *testing.T) {
 	if err := json.Unmarshal(readFile(t, manifest), &plugin); err != nil {
 		t.Fatal(err)
 	}
-	if plugin.Name != "nstack" || plugin.Version != "0.6.0" || filepath.Clean(plugin.Skills) != "skills" {
+	if plugin.Name != "nstack" || filepath.Clean(plugin.Skills) != "skills" {
 		t.Fatalf("invalid plugin manifest: %+v", plugin)
+	}
+	const version = "0.7.0"
+	if planned, ok := os.LookupEnv("NSTACK_RELEASE_VERSION"); ok && plugin.Version != planned {
+		t.Fatalf("plugin manifest version %q does not match planned release %q", plugin.Version, planned)
+	}
+	if plugin.Version != version {
+		t.Fatalf("plugin manifest version = %q, want %q", plugin.Version, version)
+	}
+	for _, suffix := range []string{".md", ".ja.md"} {
+		path := "docs/releases/v" + version + suffix
+		title, _, _ := strings.Cut(string(readFile(t, path)), "\n")
+		if !strings.HasPrefix(title, "# nstack v"+version+" — ") {
+			t.Errorf("%s: release title does not match version %s: %q", path, version, title)
+		}
 	}
 	roles, err := fs.Glob(content, "examples/agents/*.toml")
 	if err != nil || len(roles) != 3 {
