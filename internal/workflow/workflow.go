@@ -18,7 +18,7 @@ func (*changesRequested) Error() string {
 	return "independent review requested changes in review-only mode"
 }
 
-func writeEvidence(path string, value Evidence) error {
+func writeEvidence(path string, value any) error {
 	file, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
 	if err != nil {
 		return err
@@ -62,18 +62,20 @@ func within[T any](ctx context.Context, timeout time.Duration, stage string, run
 
 type workflow struct {
 	options
-	adapter  Adapter
-	repo     gitRepo
-	start    string
-	original string
-	task     string
-	work     string
-	delivery *delivery
-	registry findingRegistry
-	sessions map[string]bool
+	adapter   Adapter
+	repo      gitRepo
+	start     string
+	original  string
+	task      string
+	work      string
+	delivery  *delivery
+	registry  findingRegistry
+	sessions  map[string]bool
+	outcome   Evidence
+	exhausted *exhaustion
 }
 
-func runLocked(ctx context.Context, o options, factory AdapterFactory) (string, error) {
+func runLocked(ctx context.Context, o options, factory AdapterFactory, outcome Evidence) (string, error) {
 	repo := gitRepo{o.repo}
 	lock, err := repo.lock(ctx)
 	if err != nil {
@@ -90,7 +92,7 @@ func runLocked(ctx context.Context, o options, factory AdapterFactory) (string, 
 	if adapter == nil || strings.TrimSpace(adapter.Name()) == "" {
 		return "", errors.New("required harness adapter is unavailable")
 	}
-	w := workflow{options: o, adapter: adapter, repo: repo, sessions: map[string]bool{}}
+	w := workflow{options: o, adapter: adapter, repo: repo, sessions: map[string]bool{}, outcome: outcome}
 	if o.mode != reviewOnly {
 		w.registry = findingRegistry{}
 	}
@@ -122,22 +124,33 @@ func (w *workflow) prepare(ctx context.Context) error {
 	if w.task == "" {
 		return errors.New("task brief is empty")
 	}
+	if w.afterExhaustion != "" {
+		if err := w.loadExhaustion(ctx); err != nil {
+			return err
+		}
+	}
 	roles := []Role{w.reviewer}
-	if w.mode != reviewOnly {
+	if w.mode != reviewOnly && w.exhausted == nil {
 		roles = []Role{w.writer, w.reviewer}
 	}
 	var number any
 	if w.prNumber != 0 {
 		number = w.prNumber
 	}
-	if err := writeEvidence(filepath.Join(w.evidence, "request.json"), Evidence{
+	request := Evidence{
 		"adapter": w.adapter.Name(), "start": w.start, "base": w.base, "gate": w.gate, "roles": roles,
 		"reviewOnly": w.mode == reviewOnly, "reviewFirst": w.mode == reviewFirst, "maxRemediations": w.remediations,
 		"originalRef": optionalText(w.original), "workRef": optionalText(w.workRef),
 		"deliveryRef": optionalText(w.deliveryRef), "prNumber": number,
-	}); err != nil {
-		return err
 	}
+	if w.exhausted != nil {
+		delete(request, "maxRemediations")
+		maps.Copy(request, w.escalationRecord())
+	}
+	return writeEvidence(filepath.Join(w.evidence, "request.json"), request)
+}
+
+func (w *workflow) preflight(ctx context.Context) error {
 	if err := validateRole(w.reviewer); err != nil {
 		return err
 	}
@@ -157,11 +170,22 @@ func (w *workflow) execute(ctx context.Context) (string, error) {
 	if err := w.prepare(ctx); err != nil {
 		return "", err
 	}
+	if w.exhausted != nil {
+		if err := w.decideEscalation(); err != nil {
+			return "", err
+		}
+	}
+	if err := w.preflight(ctx); err != nil {
+		return "", err
+	}
 	scratch, err := os.MkdirTemp(w.evidence, "checkouts-")
 	if err != nil {
 		return "", err
 	}
 	defer os.RemoveAll(scratch)
+	if w.exhausted != nil {
+		return w.focusedReview(ctx, scratch)
+	}
 	budget := w.remediations
 	if w.mode == reviewOnly {
 		budget = 0
@@ -200,9 +224,14 @@ func (w *workflow) execute(ctx context.Context) (string, error) {
 		if w.mode == reviewOnly {
 			return "", &changesRequested{candidate}
 		}
+		for _, item := range review.Previous {
+			if item["status"] != "resolved" {
+				return "", errors.New("previous finding recurs or remains uncertain; no further remediation")
+			}
+		}
 		findings, last = newFindings, candidate
 	}
-	return "", errors.New("independent review remediation budget exhausted")
+	return "", w.recordExhaustion(last)
 }
 
 func (w *workflow) openWriter(ctx context.Context, last string) error {
@@ -415,6 +444,12 @@ func (w *workflow) review(ctx context.Context, scratch string, attempt int, cand
 		"reproduction if feasible), expected behavior and impact for each. Use blocked for "+
 		"insufficient evidence or required contract decisions; use pass when the contract holds.\n\n"+
 		"Task and acceptance criteria:\n%s", candidate, w.base, w.task)
+	if w.exhausted != nil {
+		prompt += fmt.Sprintf("\n\nThis is a focused escalation. Review the remediation diff %s..%s "+
+			"and its impact on the full candidate against the original acceptance criteria. "+
+			"Use the prior review as context for unchanged areas. Assess all tracked findings, "+
+			"including regressions, and approve only if this exact final candidate is acceptable.", w.exhausted.Candidate, candidate)
+	}
 	if len(w.registry) != 0 {
 		registry, err := json.Marshal(w.registry)
 		if err != nil {
@@ -456,11 +491,6 @@ func (w *workflow) review(ctx context.Context, scratch string, attempt int, cand
 	record["review"], record["newFindingIds"] = review.Raw, newFindings
 	if err := writeEvidence(path+".json", record); err != nil {
 		return review, nil, err
-	}
-	for _, item := range review.Previous {
-		if item["status"] != "resolved" {
-			return review, nil, errors.New("previous finding recurs or remains uncertain; no further remediation")
-		}
 	}
 	return review, newFindings, nil
 }

@@ -82,6 +82,6 @@ Before approving a release candidate, set `planned_version` to the planned versi
 NSTACK_RELEASE_VERSION="$planned_version" go test -mod=vendor -run '^TestCodexDistributionMetadata$' .
 ```
 
-See the [v1.0.0 release notes](docs/releases/v1.0.0.md) for the stable support scope, and the [adapter contract](docs/adapters.md) for quality and delivery boundaries.
+See the [v1.1.0 release notes](docs/releases/v1.1.0.md) for the latest changes, and the [adapter contract](docs/adapters.md) for the support scope and delivery boundaries.
 
 [Skills](docs/skills.md) · [Upstream provenance](docs/upstream.md) · [MIT](LICENSE) · [Upstream MIT](LICENSE-upstream) · [v0.3.0 reference](docs/v0.3.0.md)

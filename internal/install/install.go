@@ -351,7 +351,7 @@ func rollbackOptionalDoc(path string, sealed bool) bool {
 	switch path {
 	case "docs/opencode.md", "docs/opencode.ja.md", "docs/releases/v0.4.0.md", "docs/releases/v0.4.0.ja.md",
 		"docs/releases/v0.4.1.md", "docs/releases/v0.4.1.ja.md", "docs/releases/v0.7.0.md", "docs/releases/v0.7.0.ja.md",
-		"docs/releases/v1.0.0.md", "docs/releases/v1.0.0.ja.md":
+		"docs/releases/v1.0.0.md", "docs/releases/v1.0.0.ja.md", "docs/releases/v1.1.0.md", "docs/releases/v1.1.0.ja.md":
 		return true
 	case "docs/behavior-v0.3.0.md":
 		return !sealed
