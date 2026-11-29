@@ -45,7 +45,7 @@ Set `NSTACK_INSTALL_EXAMPLE_ROLES=1` in the shell before running this block if y
 )
 ```
 
-In a fresh Codex session run `$setup-nstack`, then `$natori-mode` with your acceptance check. For OpenCode installation, role settings and `@natori-mode`, see the [OpenCode guide](docs/opencode.md). Model and reasoning settings are user-controlled; the installer does not write role or authentication settings.
+For a first task, run `$setup-nstack` in a fresh Codex session (or `@setup-nstack` after following the [OpenCode guide](docs/opencode.md)) to confirm discovery and role settings. Then invoke `$natori-mode` or `@natori-mode` with the outcome and an observable check, for example: “Fix duplicate imports on retry; importing the same file twice must leave one record.” Use the [skill guide](docs/skills.md#choose-a-skill) to pick a narrower workflow as needed. The installer does not write model, reasoning, or authentication settings.
 
 Stage a new snapshot ID and activate it to update. Activate a previous complete ID to roll back. Both hosts can coexist at separate homes. For old direct copies, plugins, or Python-managed snapshots, see the [migration guide](docs/migration.md). Resolve duplicate skill sources before activating and verify the resolved paths in the host.
 
@@ -82,6 +82,6 @@ Before approving a release candidate, set `planned_version` to the planned versi
 NSTACK_RELEASE_VERSION="$planned_version" go test -mod=vendor -run '^TestCodexDistributionMetadata$' .
 ```
 
-See the [v0.4.1 release notes](docs/releases/v0.4.1.md) for reproduction and notices, and the [adapter contract](docs/adapters.md) for quality and delivery boundaries.
+See the [v1.0.0 release notes](docs/releases/v1.0.0.md) for the stable support scope, and the [adapter contract](docs/adapters.md) for quality and delivery boundaries.
 
 [Skills](docs/skills.md) · [Upstream provenance](docs/upstream.md) · [MIT](LICENSE) · [Upstream MIT](LICENSE-upstream) · [v0.3.0 reference](docs/v0.3.0.md)

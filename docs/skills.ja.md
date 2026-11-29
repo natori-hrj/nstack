@@ -28,7 +28,7 @@
 | [reflect](../skills/reflect/SKILL.md) | 失敗や教訓が繰り返される。 `$reflect インポート境界の回帰が繰り返された教訓を残して` | テスト、型、不変条件、簡素化に落とし込む。手順上の教訓は許可範囲で既存の指示を簡潔に更新する。 |
 | [babysit](../skills/babysit/SKILL.md) | 既存 PR。 `$babysit PR 42 のマージ可否を調べて阻害要因を報告して` | 正確な head、CI、競合、レビューを追う。head が変われば再検証し、合意した範囲で既知の一時的失敗だけを再試行する。マージ可能または具体的な阻害要因で終了。 |
 | [autopilot-stack](../skills/autopilot-stack/SKILL.md) | 依存する複数の PR 候補。 `$autopilot-stack パーサー変更を先に、その後に依存する CLI 変更を準備して` | 前提と担当を整理し、最終差分を独立レビューし、正確な候補に必須チェックを通す。依存順の引き渡しで終了。 |
-| [session-pickup](../skills/session-pickup/SKILL.md) | 中断した作業の再開。 `$session-pickup 記録したセッション ID と引き継ぎから修正を再開して` | ID で再開するか最新の引き継ぎを参照。起点、worktree、担当、最後のチェックを確認し、古くなったチェックだけをやり直して続ける。 |
+| [session-pickup](../skills/session-pickup/SKILL.md) | 中断した作業の再開。 `$session-pickup 最新の引き継ぎから修正を再開して` | 最新の短い引き継ぎを先に読み、不足がある場合だけ関連する履歴を参照。基点、候補、worktree、担当を確認し、候補・範囲・必要な権限が一致する完了済み証跡だけを再利用する。古い、不足している、または結論が出ていない証跡は再確認する。 |
 | [pause-safely](../skills/pause-safely/SKILL.md) | 作業の一時停止。 `$pause-safely 書き込み担当を停止し、明日のために引き継ぎを残して` | 新規作業を止め、進行中のセッションを中断。書き込み停止を確認し、ID、リビジョン、変更、検証、阻害要因、次の作業を記録する。worktree と編集を保持する。 |
 
 プレイブックは [バグ修正](../skills/natori-mode/playbooks/bug-fix.md)、[機能追加](../skills/natori-mode/playbooks/feature.md)、[リファクタリング](../skills/natori-mode/playbooks/refactoring.md)、[PR 監視](../skills/natori-mode/playbooks/babysit.md)、[スタックの準備](../skills/natori-mode/playbooks/autopilot-stack.md)、[再開](../skills/natori-mode/playbooks/session-pickup.md)、[安全な中断](../skills/natori-mode/playbooks/pause-safely.md) の7件です。

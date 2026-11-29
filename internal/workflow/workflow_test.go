@@ -153,6 +153,23 @@ func TestRunCLIRejectsUnverifiedOrCancelledReview(t *testing.T) {
 	}
 }
 
+func TestReviewOnlyReportsValidBlockedVerdict(t *testing.T) {
+	f := testCheckout(t)
+	adapter := testAdapter{run: func(_ context.Context, req TurnRequest) (TurnResult, error) {
+		return TurnResult{
+			Session: "review-1", Model: req.Role.Model, Effort: req.Role.Effort,
+			Message: fmt.Sprintf(`{"candidate":%q,"verdict":"blocked","findings":[]}`, f.head),
+		}, nil
+	}}
+	var out, stderr bytes.Buffer
+	code := runFixtureCLI(context.Background(), f.args("--review-only"), &out, &stderr,
+		func(time.Duration) (Adapter, error) { return adapter, nil })
+	if code != 1 || out.Len() != 0 {
+		t.Fatalf("exit=%d stdout=%q stderr=%q", code, &out, &stderr)
+	}
+	f.blocked(t, "independent review blocked this candidate")
+}
+
 func TestTimeoutPreventsWriterAuthorizationFromTakingEffect(t *testing.T) {
 	f := testCheckout(t)
 	adapter := testAdapter{preflight: func(ctx context.Context) (Evidence, error) {
