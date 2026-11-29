@@ -60,7 +60,7 @@ Preflight checks effective settings, authentication, advertised model and effort
 
 Delivery resolves one effective Git push destination and rejects an unverified remote HEAD. PR delivery requires the reviewed SHA range to match the PR merge base and head. Fetch the current base branch before running when that revision is missing locally. A changes-requested verdict in review-only mode exits nonzero and records `changes_requested` in `status.json`. Put the literal `--` before the gate command and install the tools that your gate runs. Existing Go builds named `nstack-codex` accept the same arguments.
 
-The build vendors the TOML parser; its MIT notice is in [vendor/github.com/BurntSushi/toml/COPYING](../vendor/github.com/BurntSushi/toml/COPYING).
+The build vendors the TOML parser. Its [MIT notice](https://github.com/natori-hrj/nstack/blob/v0.7.0/vendor/github.com/BurntSushi/toml/COPYING) ships as `LICENSE-toml` in the release assets.
 
 ## Parallel independent tasks
 

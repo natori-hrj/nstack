@@ -104,7 +104,7 @@ func validateVerdict(text, candidate string, registry findingRegistry) (verdict,
 		result.Findings = append(result.Findings, f)
 	}
 	if !tracked {
-		if (result.Status == "pass") != (len(result.Findings) == 0) {
+		if result.Status != "blocked" && (result.Status == "pass") != (len(result.Findings) == 0) {
 			return result, errors.New("review verdict does not match the findings")
 		}
 	} else if err := validatePrevious(fields["previous"], registry, &result); err != nil {

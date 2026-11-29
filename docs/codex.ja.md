@@ -70,7 +70,7 @@ nstack review --authorize-host \
 
 納品時は Git の実効 push 先を1つに確定し、remote HEAD を検証できない場合は停止します。PR の差分は、レビュー対象の基点と候補 SHA に一致する必要があります。基点のブランチがローカルにない場合は、実行前に取得してください。レビュー専用モードで修正を求められた場合は非ゼロで終了し、`status.json` に `changes_requested` を記録します。ゲートコマンドの直前には `--` を置き、ゲートが使うツールを用意します。既存の Go バイナリ名 `nstack-codex` でも引数は同じです。
 
-TOML パーサーを同梱しています。[MIT ライセンス通知](../vendor/github.com/BurntSushi/toml/COPYING)も参照してください。
+TOML パーサーを同梱しています。[MIT ライセンス通知](https://github.com/natori-hrj/nstack/blob/v0.7.0/vendor/github.com/BurntSushi/toml/COPYING)はリリース資産の `LICENSE-toml` に収録しています。
 
 ## 独立タスクの並列実行
 

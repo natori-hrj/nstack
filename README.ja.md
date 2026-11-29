@@ -45,7 +45,7 @@ Codex への導入:
 )
 ```
 
-新しい Codex セッションで `$setup-nstack` を実行し、受け入れ条件を添えて `$natori-mode` を起動します。OpenCode の導入・ロール設定・`@natori-mode` は [OpenCode ガイド](docs/opencode.ja.md)を参照してください。モデルと推論強度はユーザーが選びます。インストーラーはロールや認証設定を書き換えません。
+最初のタスクでは、新しい Codex セッションで `$setup-nstack` を実行し、スキルの探索先とロール設定を確認します。OpenCode では[導入ガイド](docs/opencode.ja.md)に従い、`@setup-nstack` を実行します。次に `$natori-mode` または `@natori-mode` に目的と確認条件を伝えます。例：「再試行でインポートが重複する問題を直して。同じファイルを2回読み込んでも1件だけ残ることを確認して」。必要に応じて[スキルガイド](docs/skills.ja.md#タスクに合うスキルを選ぶ)で個別の手順を選びます。インストーラーはモデル・推論強度・認証の設定を書き換えません。
 
 更新は新しい ID をステージして有効化し、切り戻しは以前の完全な ID を有効化します。Codex と OpenCode は別々の設定先で共存できます。従来の直接配置・プラグイン・Python 版からは[移行ガイド](docs/migration.ja.md)を参照し、有効化前に重複を解消して、ホストが解決したパスを確認してください。
 
@@ -69,4 +69,4 @@ CI は PR の head または `main` に push された SHA を検証します。
 NSTACK_RELEASE_VERSION="$planned_version" go test -mod=vendor -run '^TestCodexDistributionMetadata$' .
 ```
 
-[v0.4.1 リリースノート・再現ビルド](docs/releases/v0.4.1.ja.md) · [アダプター契約](docs/adapters.ja.md) · [スキル一覧](docs/skills.ja.md) · [上流と出典](docs/upstream.ja.md) · [MIT](LICENSE) · [上流 MIT](LICENSE-upstream) · [v0.3.0 参照資料](docs/v0.3.0.md)
+[v1.0.0 リリースノート](docs/releases/v1.0.0.ja.md) · [アダプター契約](docs/adapters.ja.md) · [スキル一覧](docs/skills.ja.md) · [上流と出典](docs/upstream.ja.md) · [MIT](LICENSE) · [上流 MIT](LICENSE-upstream) · [v0.3.0 参照資料](docs/v0.3.0.md)

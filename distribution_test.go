@@ -102,7 +102,7 @@ func TestCodexDistributionMetadata(t *testing.T) {
 	if plugin.Name != "nstack" || filepath.Clean(plugin.Skills) != "skills" {
 		t.Fatalf("invalid plugin manifest: %+v", plugin)
 	}
-	const version = "0.7.0"
+	const version = "1.0.0"
 	if planned, ok := os.LookupEnv("NSTACK_RELEASE_VERSION"); ok && plugin.Version != planned {
 		t.Fatalf("plugin manifest version %q does not match planned release %q", plugin.Version, planned)
 	}

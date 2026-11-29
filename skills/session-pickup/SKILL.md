@@ -1,6 +1,6 @@
 ---
 name: session-pickup
-description: Recover the session using the active harness adapter and the recorded session ID if available.
+description: Resume unfinished work from a short handoff, consulting session history only when needed.
 ---
 
 Read and follow [the session-pickup playbook](../natori-mode/playbooks/session-pickup.md).
