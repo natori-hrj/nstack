@@ -74,7 +74,8 @@ func TestRollbackToSealedPreviousRelease(t *testing.T) {
 	current := fixtureAssets(t)
 	previous := maps.Clone(current)
 	for _, path := range []string{"docs/opencode.md", "docs/opencode.ja.md", "docs/releases/v0.4.0.md",
-		"docs/releases/v0.4.0.ja.md", "docs/releases/v0.4.1.md", "docs/releases/v0.4.1.ja.md"} {
+		"docs/releases/v0.4.0.ja.md", "docs/releases/v0.4.1.md", "docs/releases/v0.4.1.ja.md",
+		"docs/releases/v0.7.0.md", "docs/releases/v0.7.0.ja.md"} {
 		delete(previous, path)
 	}
 	apply(t, home, "stage", "previous", previous)
@@ -82,7 +83,7 @@ func TestRollbackToSealedPreviousRelease(t *testing.T) {
 	apply(t, home, "activate", "current", current)
 	apply(t, home, "activate", "previous", current)
 	active(t, home, "previous")
-	if err := os.Remove(filepath.Join(newSnapshot, "docs", "opencode.md")); err != nil {
+	if err := os.Remove(filepath.Join(newSnapshot, "docs", "releases", "v0.7.0.md")); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := run(home, "activate", "current", current, nil, false); err == nil {
@@ -96,7 +97,8 @@ func TestUnsealedRollbackCompleteness(t *testing.T) {
 	current := fixtureAssets(t)
 	legacy := maps.Clone(current)
 	for _, path := range []string{"docs/opencode.md", "docs/opencode.ja.md", "docs/behavior-v0.3.0.md",
-		"docs/releases/v0.4.0.md", "docs/releases/v0.4.0.ja.md", "docs/releases/v0.4.1.md", "docs/releases/v0.4.1.ja.md"} {
+		"docs/releases/v0.4.0.md", "docs/releases/v0.4.0.ja.md", "docs/releases/v0.4.1.md", "docs/releases/v0.4.1.ja.md",
+		"docs/releases/v0.7.0.md", "docs/releases/v0.7.0.ja.md"} {
 		delete(legacy, path)
 	}
 	for _, path := range []string{"adapters/codex/check_role.py", "adapters/codex/install.py",

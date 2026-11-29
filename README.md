@@ -76,6 +76,12 @@ CGO_ENABLED=1 go test -mod=vendor -race ./...
 
 CI verifies the exact PR head or main push SHA. `common` runs the Go tests, race tests and reproducible distribution checks; `validate` adds [native offline Codex verification](docs/codex.md#verification). The tests use disposable Git repositories and protocol doubles. Authenticated model tests are separate.
 
+Before approving a release candidate, set `planned_version` to the planned version (without `v`) and pass it to the distribution metadata test. Check that the rebuilt binary's `--version` reports the same version.
+
+```sh
+NSTACK_RELEASE_VERSION="$planned_version" go test -mod=vendor -run '^TestCodexDistributionMetadata$' .
+```
+
 See the [v0.4.1 release notes](docs/releases/v0.4.1.md) for reproduction and notices, and the [adapter contract](docs/adapters.md) for quality and delivery boundaries.
 
 [Skills](docs/skills.md) · [Upstream provenance](docs/upstream.md) · [MIT](LICENSE) · [Upstream MIT](LICENSE-upstream) · [v0.3.0 reference](docs/v0.3.0.md)

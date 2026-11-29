@@ -63,4 +63,10 @@ CGO_ENABLED=1 go test -mod=vendor -race ./...
 
 CI は PR の head または `main` に push された SHA を検証します。`common` は Go テスト、race test、再現ビルドを、`validate` は追加で[実 Codex のオフライン検証](docs/codex.ja.md#検証と測定)を実行します。テストには一時 Git リポジトリとプロトコル fixture を使います。認証済みモデルの検証は別です。
 
+リリース候補を承認する前に、`planned_version` に `v` を除いた予定バージョンを設定して、配布メタデータテストに渡します。再ビルドしたバイナリの `--version` も同じバージョンを返すことを確認します。
+
+```sh
+NSTACK_RELEASE_VERSION="$planned_version" go test -mod=vendor -run '^TestCodexDistributionMetadata$' .
+```
+
 [v0.4.1 リリースノート・再現ビルド](docs/releases/v0.4.1.ja.md) · [アダプター契約](docs/adapters.ja.md) · [スキル一覧](docs/skills.ja.md) · [上流と出典](docs/upstream.ja.md) · [MIT](LICENSE) · [上流 MIT](LICENSE-upstream) · [v0.3.0 参照資料](docs/v0.3.0.md)
