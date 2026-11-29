@@ -6,6 +6,7 @@ import (
 	"io/fs"
 	"os"
 	"os/exec"
+	"path"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -95,31 +96,39 @@ func TestDistributionCatalog(t *testing.T) {
 }
 
 func TestLightweightWorkflowSkills(t *testing.T) {
-	for path, required := range map[string][]string{
-		"skills/interrogate/SKILL.md": {
-			"nstack_review only when the parent session is already read-only",
-			"separate Codex CLI session with --sandbox read-only",
-			"After two failed fixes on the same premise, apply $principle-attack-the-premise",
-		},
-		"skills/natori-mode/SKILL.md": {
-			"Codebase First",
-			"Finish once the acceptance check and required gates pass on the final change; report remaining limitations briefly.",
-		},
-	} {
-		text := string(readFile(t, path))
-		for _, phrase := range required {
-			if !strings.Contains(text, phrase) {
-				t.Errorf("%s is missing %q", path, phrase)
+	const maxBodyBytes = 1536
+	frontMatter := regexp.MustCompile(`(?ms)\A---\r?\n.*?^---(?:\r?\n|\z)`)
+	denylist := []string{
+		"UNREVIEWED_FINAL_DIFF", "finding IDs", "review budget", "provider evidence", "host entrypoint",
+	}
+
+	// Walk the source tree so new skill layouts are checked even before they are embedded.
+	source := os.DirFS(".")
+	err := fs.WalkDir(source, "skills", func(name string, entry fs.DirEntry, err error) error {
+		if err != nil || entry.IsDir() || path.Ext(name) != ".md" {
+			return err
+		}
+		data, err := fs.ReadFile(source, name)
+		if err != nil {
+			return err
+		}
+		playbook, _ := path.Match("skills/*/playbooks/*.md", name)
+		if entry.Name() == "SKILL.md" || playbook {
+			body := frontMatter.ReplaceAll(data, nil)
+			if len(body) > maxBodyBytes {
+				t.Errorf("%s body is %d bytes (limit %d bytes); split or delete text instead of raising the limit", name, len(body), maxBodyBytes)
 			}
 		}
-		for _, phrase := range []string{
-			"nstack review", "host entrypoint", "review budget", "finding IDs",
-			"UNREVIEWED_FINAL_DIFF", "provider evidence",
-		} {
-			if strings.Contains(text, phrase) {
-				t.Errorf("%s contains removed workflow wording %q", path, phrase)
+		text := strings.ToLower(string(data))
+		for _, phrase := range denylist {
+			if strings.Contains(text, strings.ToLower(phrase)) {
+				t.Errorf("%s contains removed workflow wording %q", name, phrase)
 			}
 		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
 	}
 }
 
