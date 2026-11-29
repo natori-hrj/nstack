@@ -73,4 +73,24 @@ The build vendors the TOML parser. Its [MIT notice](https://github.com/natori-hr
 
 Use `--review-first` from a clean checkout to gate and review its current commit. A first-pass approval creates no work branch. Before dispatching a writer, the controller checks the authorized work ref and, if delivery was requested, the effective remote default branch, delivery ref, starting SHA and PR. Fresh review assesses every previous finding ID as `resolved`, `recurring` or `uncertain` while independently discovering new defects. Recurrence, uncertainty and missing assessments stop further remediation. Because semantic matching can be imperfect, the hard maximum remains two rounds. Every review preserves its raw response and candidate/base SHA. Delivery rechecks the remote and PR before fast-forwarding; remote branch protections remain necessary for races at the server.
 
+## After review budget exhaustion
+
+When the last standard review requests new changes and all earlier findings are resolved, the CLI exits nonzero with `status: changes_requested` and `budgetExhausted: true`. That verdict stays attached to the last reviewed commit. Keep the full private evidence directory in its original location; `status.json` binds `review-exhaustion.json` by SHA-256, and the checkpoint binds the structured history. Missing or changed records prevent escalation. The evidence directory is trusted local operator state; do not edit its records. With no final remediation, leave delivery blocked. Recurring or uncertain findings, blocked verdicts, and failed gates do not create an eligible exhaustion checkpoint.
+
+If a final fix already exists, preserve its diff and new files. With local commit authorization, freeze it as a single non-merge commit directly on the last reviewed commit, with a changed tree and clean `HEAD` in the same checkout. The CLI does not create this commit. Use the same base SHA, task brief, review model and effort, and gate command:
+
+```sh
+nstack review --authorize-host \
+  --repo "$checkout" --base "$base_sha" --brief "$brief" \
+  --after-exhaustion "$original_evidence" --final-candidate "$final_sha" \
+  --evidence "$new_evidence" \
+  -- /bin/sh -c 'GOCACHE="$TMPDIR/go-cache" GOTOOLCHAIN=local go test -mod=vendor ./...'
+```
+
+This records `unreviewed_final_diff` and leaves delivery blocked without dispatching a review. To explicitly authorize the separate budget of **one attempt**, add `--authorize-focused-review` before `--` and use a new `--evidence` directory. The CLI writes `focused-review-authorization.json` exclusively to the original evidence directory before preflight; failure, interruption, or refusal after that consumes the attempt. Do not delete the record, copy the evidence to restart the budget, or start another standard run to bypass it.
+
+The authorized path runs the original gate, then a fresh independent read-only review scoped to the final remediation, all tracked findings and affected regressions. The new status links both candidates and budgets; the result on the final SHA is recorded separately from the historical `changes_requested`. Only an exact-SHA independent `pass` can proceed through existing delivery checks. Supply the usual explicit `--push` and related options on the authorized invocation only if delivery is also authorized. A failed or missing verdict leaves delivery blocked; there is no automatic retry, model switch or merge.
+
+For evidence predating the checkpoint, preserve it and follow the [manual evidence procedure](opencode.md#after-review-budget-exhaustion) using the configured Codex reviewer and effective read-only permissions. That procedure does not produce a native CLI pass or authorize automated delivery.
+
 An authenticated host run of the implementation-first workflow used a disposable repository with Sol and Astra at medium effort. The gate passed for `0069da1` and Astra requested changes. Sol remediated the finding, the gate passed for `47d2db8`, and a fresh read-only Astra session approved that SHA. Both reviews recorded write denial. The run took 54.1 seconds and the four turns reported 153,421 input tokens, 90,624 of them cached, and 1,335 output tokens. This is evidence for the fixture run on nstack `3cf2feb`.

@@ -338,6 +338,12 @@ exit "$1"`, "gate", gateCode)
 						t.Errorf("wrong changes-requested candidate: %v", status)
 					}
 				}
+				if slices.Contains([]string{"budget", "review-first-zero", "review-first-two-rounds"}, name) {
+					wantStatus = "changes_requested"
+					if status["candidate"] != head || status["budgetExhausted"] != true {
+						t.Errorf("wrong exhaustion evidence: %v", status)
+					}
+				}
 				if code != 1 || out.Len() != 0 || status["status"] != wantStatus ||
 					!strings.Contains(stderr.String(), c.error) || refValue(dest, deliveryRef) != remoteStart {
 					t.Fatalf("want %q; exit=%d stdout=%s stderr=%s status=%v", c.error, code, &out, &stderr, status)

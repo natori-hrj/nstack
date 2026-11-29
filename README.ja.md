@@ -69,4 +69,4 @@ CI は PR の head または `main` に push された SHA を検証します。
 NSTACK_RELEASE_VERSION="$planned_version" go test -mod=vendor -run '^TestCodexDistributionMetadata$' .
 ```
 
-[v1.0.0 リリースノート](docs/releases/v1.0.0.ja.md) · [アダプター契約](docs/adapters.ja.md) · [スキル一覧](docs/skills.ja.md) · [上流と出典](docs/upstream.ja.md) · [MIT](LICENSE) · [上流 MIT](LICENSE-upstream) · [v0.3.0 参照資料](docs/v0.3.0.md)
+[v1.1.0 リリースノート](docs/releases/v1.1.0.ja.md) · [アダプター契約](docs/adapters.ja.md) · [スキル一覧](docs/skills.ja.md) · [上流と出典](docs/upstream.ja.md) · [MIT](LICENSE) · [上流 MIT](LICENSE-upstream) · [v0.3.0 参照資料](docs/v0.3.0.md)

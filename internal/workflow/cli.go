@@ -6,6 +6,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"maps"
 	"math"
 	"os"
 	"path/filepath"
@@ -35,6 +36,9 @@ type options struct {
 	githubRepo, prBase string
 	prTitle            string
 	prNumber           int
+	afterExhaustion    string
+	finalCandidate     string
+	authorizeFocused   bool
 }
 
 // RoleDefaults supplies harness-specific model IDs and reasoning defaults.
@@ -49,6 +53,9 @@ func parse(args []string, help io.Writer, defaults RoleDefaults) (options, error
 	auth := flags.Bool("authorize-host", false, "Authorize this invocation under effective host policies")
 	only := flags.Bool("review-only", false, "Review without opening a writer")
 	first := flags.Bool("review-first", false, "Review HEAD before bounded remediation")
+	flags.StringVar(&o.afterExhaustion, "after-exhaustion", "", "Original exhausted run's evidence directory")
+	flags.StringVar(&o.finalCandidate, "final-candidate", "", "Exact full commit SHA of the final remediation")
+	flags.BoolVar(&o.authorizeFocused, "authorize-focused-review", false, "Authorize one focused review after exhaustion; no retries")
 	flags.StringVar(&o.repo, "repo", "", "Checkout root")
 	flags.StringVar(&o.base, "base", "", "Comparison revision")
 	flags.StringVar(&o.brief, "brief", "", "Task brief")
@@ -97,7 +104,7 @@ func parse(args []string, help io.Writer, defaults RoleDefaults) (options, error
 		if !strings.HasPrefix(arg, "--") || flags.Lookup(name) == nil {
 			return o, fmt.Errorf("unrecognized argument: %s", arg)
 		}
-		if slices.Contains([]string{"authorize-host", "review-only", "review-first"}, name) {
+		if slices.Contains([]string{"authorize-host", "review-only", "review-first", "authorize-focused-review"}, name) {
 			if assignment {
 				return o, fmt.Errorf("--%s does not take a value", name)
 			}
@@ -127,6 +134,15 @@ func parse(args []string, help io.Writer, defaults RoleDefaults) (options, error
 	}
 	provided := map[string]bool{}
 	flags.Visit(func(f *flag.Flag) { provided[f.Name] = true })
+	if provided["after-exhaustion"] || provided["final-candidate"] || o.authorizeFocused {
+		if o.afterExhaustion == "" || !objectID.MatchString(o.finalCandidate) {
+			return o, errors.New("--after-exhaustion and a full --final-candidate SHA are required for escalation")
+		}
+		if *only || *first || provided["work-ref"] || provided["max-remediations"] ||
+			provided["implement-model"] || provided["implement-effort"] {
+			return o, errors.New("escalation cannot start a writer or set a standard review mode or budget")
+		}
+	}
 	if provided["pr-number"] && o.prNumber < 1 {
 		return o, errors.New("--pr-number must be positive")
 	}
@@ -195,13 +211,19 @@ func RunCLI(ctx context.Context, args []string, stdout, stderr io.Writer, defaul
 	if err == nil {
 		o.evidence, err = canonical(o.evidence)
 	}
+	if err == nil && o.afterExhaustion != "" {
+		o.afterExhaustion, err = canonical(o.afterExhaustion)
+	}
 	if err != nil {
 		fmt.Fprintln(stderr, err)
 		return 1
 	}
-	relative, err := filepath.Rel(o.repo, o.evidence)
-	if err == nil && relative != ".." && !strings.HasPrefix(relative, ".."+string(filepath.Separator)) {
+	if withinDirectory(o.repo, o.evidence) {
 		fmt.Fprintln(stderr, "evidence directory must be outside the checkout")
+		return 2
+	}
+	if o.afterExhaustion != "" && (withinDirectory(o.repo, o.afterExhaustion) || withinDirectory(o.afterExhaustion, o.evidence)) {
+		fmt.Fprintln(stderr, "escalation requires separate evidence directories outside the checkout")
 		return 2
 	}
 	top, err := gitRepo{o.repo}.git(ctx, "rev-parse", "--show-toplevel")
@@ -215,7 +237,8 @@ func RunCLI(ctx context.Context, args []string, stdout, stderr io.Writer, defaul
 		fmt.Fprintln(stderr, err)
 		return 1
 	}
-	candidate, err := runLocked(ctx, o, factory)
+	outcome := Evidence{}
+	candidate, err := runLocked(ctx, o, factory, outcome)
 	if err == nil {
 		err = ctx.Err()
 	}
@@ -231,17 +254,26 @@ func RunCLI(ctx context.Context, args []string, stdout, stderr io.Writer, defaul
 			delete(record, "candidate")
 		}
 	}
+	maps.Copy(record, outcome)
 	if writeErr := writeEvidence(filepath.Join(o.evidence, "status.json"), record); writeErr != nil {
 		fmt.Fprintf(stderr, "workflow blocked: cannot record status: %v (evidence: %s)\n", errors.Join(err, writeErr), o.evidence)
 		return 1
 	}
 	if err != nil {
-		if record["status"] == "blocked" {
+		switch record["status"] {
+		case "blocked":
 			fmt.Fprint(stderr, "workflow blocked: ")
+		case "unreviewed_final_diff":
+			fmt.Fprint(stderr, "workflow blocked (unreviewed_final_diff): ")
 		}
 		fmt.Fprintf(stderr, "%v (evidence: %s)\n", err, o.evidence)
 		return 1
 	}
 	fmt.Fprintf(stdout, "review passed for %s (evidence: %s)\n", candidate, o.evidence)
 	return 0
+}
+
+func withinDirectory(directory, path string) bool {
+	relative, err := filepath.Rel(directory, path)
+	return err == nil && relative != ".." && !strings.HasPrefix(relative, ".."+string(filepath.Separator))
 }
