@@ -84,4 +84,6 @@ If your policy denies `external_directory`, run this lookup after activation and
 
 This is an operator-led workflow. OpenCode 2.4.2 did not enforce the requested arbitrary verdict schema in the tested session path, and parallel writer confinement is unproved. A manual review or local JSON check does not meet the Native Automation contract. `nstack review` uses Codex; no OpenCode adapter or automatic fallback exists.
 
+Keep writes serial on the shared OpenCode service. Git worktrees and per-session edit permissions aid ownership, but the G5 evaluation ([#12](https://github.com/natori-hrj/nstack/issues/12)) found they did not prove filesystem confinement or process-tree teardown. They are not a parallel-write preflight. The [Codex route](codex.md#parallel-independent-tasks) is a separate, opt-in workflow.
+
 [OpenCode skills](https://opencode.ai/docs/skills) · [Agents](https://opencode.ai/docs/agents) · [Models](https://opencode.ai/docs/models)

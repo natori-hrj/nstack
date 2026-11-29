@@ -88,8 +88,8 @@ func TestDistributionCatalog(t *testing.T) {
 		}
 	}
 	swarm := string(readFile(t, "skills/swarm/SKILL.md"))
-	if strings.Contains(swarm, "Codex") || !strings.Contains(swarm, "active harness adapter") ||
-		!strings.Contains(swarm, "Git worktree") || !strings.Contains(swarm, "without granting sibling write access") {
+	if strings.Contains(swarm, "Codex") || !strings.Contains(swarm, "filesystem and process boundaries") ||
+		!strings.Contains(swarm, "Git worktree") || !strings.Contains(swarm, "separate session, branch and writable checkout") {
 		t.Fatal("swarm lost its portable ownership and isolation instructions")
 	}
 }
@@ -99,7 +99,7 @@ func TestCodexDistributionMetadata(t *testing.T) {
 	if err := json.Unmarshal(readFile(t, manifest), &plugin); err != nil {
 		t.Fatal(err)
 	}
-	if plugin.Name != "nstack" || plugin.Version != "0.5.0" || filepath.Clean(plugin.Skills) != "skills" {
+	if plugin.Name != "nstack" || plugin.Version != "0.6.0" || filepath.Clean(plugin.Skills) != "skills" {
 		t.Fatalf("invalid plugin manifest: %+v", plugin)
 	}
 	roles, err := fs.Glob(content, "examples/agents/*.toml")

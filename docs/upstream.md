@@ -6,6 +6,8 @@ nstack is an independent Codex adaptation of Lauren Tan (Poteto)’s [pstack 0.1
 
 Codebase First applies upstream’s behavior pin and subtraction to the real code and brief before editing. The router adopts upstream’s autonomy for reversible work within authorization, while project rules still govern delivery and other protected actions. Use the host’s own session, permission and discovery tools when they meet the contract; keep the Codex adapter for the automated contract it enforces.
 
+[Swarm](https://github.com/cursor/plugins/blob/9e278fe4d4ecd8bfe98b1b79bf4be662efb338cc/pstack/skills/swarm/SKILL.md) and the separate [Orchestrate plugin](https://github.com/cursor/plugins/tree/9e278fe4d4ecd8bfe98b1b79bf4be662efb338cc/orchestrate) inform parallel work: disjoint ownership, dependency-respecting launch, evidence tied to a revision, and independent verification before integration. nstack uses native sessions and Git with an operator coordinating; it does not import Cursor cloud workers, a dispatcher, or a task scheduler.
+
 ## Port comparison
 
 The public archives were inspected at the pinned revisions below. The comparison covered README files, manifests, model routing, execution, and validation. No port executables were run or incorporated.

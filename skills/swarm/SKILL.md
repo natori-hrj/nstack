@@ -3,4 +3,8 @@ name: swarm
 description: Run independent tasks in parallel with explicit ownership and isolation.
 ---
 
-List dependencies, expected file overlap, acceptance checks and one owner per task. Parallelize only independent work. Use the `interrogate` skill for independent review. Use the active harness adapter to start a separate writer session for each task, with a distinct branch and Git worktree per writer. Use a sandbox rooted at each worktree without granting sibling write access. If parallelism is optional, run serially only when the serial route meets all required permissions and capabilities. If a required capability cannot be verified, stop the affected work and report the blocker; do not substitute a weaker route. Collect exact bases, diffs, tests and blockers. The coordinating session applies the global and repository delivery rules.
+Record dependencies, exact write ownership, a common base for independent tasks, and a check for each result. Serialize overlapping scopes; start dependent tasks from the verified revision they need.
+
+Before enabling concurrent writes, verify the host's filesystem and process boundaries. Use a separate session, branch and writable checkout per owner. A Git worktree and a tool allowlist alone are not proof of confinement. See the [host routes](../../docs/adapters.md). If parallelism is optional and the serial route meets every mandatory capability, run serially. Otherwise stop affected work and report the blocker.
+
+On cancellation, stop owned sessions and confirm teardown before integrating or cleaning up. Collect exact bases, candidate revisions, checks and blockers. One coordinator integrates verified results in dependency order, reruns affected checks on the combined candidate, and uses `interrogate` for independent review. Follow repository delivery authorization.

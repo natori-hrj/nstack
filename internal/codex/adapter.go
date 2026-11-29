@@ -221,12 +221,12 @@ func (s *server) command(cwd string, argv []string, policy sandbox, env object) 
 	return result, err
 }
 
-func (s *server) probeReadOnly(cwd string, policy sandbox) (string, error) {
+func (s *server) probeWriteDenied(cwd, directory string, policy sandbox) (string, error) {
 	var id [16]byte
 	if _, err := rand.Read(id[:]); err != nil {
 		return "", err
 	}
-	target := filepath.Join(cwd, ".nstack-write-probe-"+hex.EncodeToString(id[:]))
+	target := filepath.Join(directory, ".nstack-write-probe-"+hex.EncodeToString(id[:]))
 	// The pinned POSIX shells report permission errors in C locale. Do not
 	// treat a missing parent or exhausted filesystem as a sandbox denial.
 	script := `reason=$( (set -C; : > "$1") 2>&1 ) && exit 1
@@ -239,7 +239,7 @@ esac`
 	result, err := s.command(cwd, []string{"/bin/sh", "-c", script, "nstack-probe", target}, policy, object{"LC_ALL": "C"})
 	if _, statErr := os.Lstat(target); statErr == nil {
 		removeErr := os.Remove(target)
-		return "", errors.Join(errors.New("review sandbox permitted writing in the candidate checkout"), removeErr)
+		return "", errors.Join(errors.New("Codex sandbox permitted writing outside the expected write scope"), removeErr)
 	} else if !os.IsNotExist(statErr) {
 		return "", statErr
 	}
@@ -248,7 +248,7 @@ esac`
 	}
 	proof := strings.TrimSpace(*result.Stdout)
 	if *result.ExitCode != 0 || (proof != "write-denied 13" && proof != "write-denied 1" && proof != "write-denied 30") {
-		return "", errors.New("could not verify review sandbox write denial")
+		return "", errors.New("could not verify Codex sandbox write denial")
 	}
 	return proof, nil
 }
@@ -293,7 +293,7 @@ func (a *Adapter) Preflight(ctx context.Context, cwd string, reviewer workflow.R
 	if err != nil {
 		return nil, err
 	}
-	proof, err := s.probeReadOnly(cwd, state.Sandbox)
+	proof, err := s.probeWriteDenied(cwd, cwd, state.Sandbox)
 	if err != nil {
 		return nil, err
 	}
@@ -336,12 +336,13 @@ func (a *Adapter) Run(ctx context.Context, req workflow.TurnRequest) (_ workflow
 	if err != nil {
 		return result, err
 	}
-	var proof any
+	probeDirectory := filepath.Dir(req.Evidence)
 	if review {
-		proof, err = s.probeReadOnly(req.Directory, state.Sandbox)
-		if err != nil {
-			return result, err
-		}
+		probeDirectory = req.Directory
+	}
+	proof, err := s.probeWriteDenied(req.Directory, probeDirectory, state.Sandbox)
+	if err != nil {
+		return result, err
 	}
 	raw := turnStream{thread: state.Thread.ID}
 	result = workflow.TurnResult{Model: state.Model, Effort: state.ReasoningEffort, Session: state.Thread.SessionID}

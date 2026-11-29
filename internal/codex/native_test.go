@@ -57,7 +57,7 @@ func TestNativeOffline(t *testing.T) {
 		t.Fatalf("anonymous account check = %v", err)
 	}
 	network := false
-	proof, err := s.probeReadOnly(cwd, sandbox{Type: "readOnly", NetworkAccess: &network})
+	proof, err := s.probeWriteDenied(cwd, cwd, sandbox{Type: "readOnly", NetworkAccess: &network})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -78,6 +78,54 @@ func TestNativeOffline(t *testing.T) {
 		t.Fatal("native configuration changed during discovery")
 	}
 	t.Logf("native config, no OAuth, read-only denial (%s), and confined workspace scratch verified", proof)
+}
+
+func TestNativeOfflineWorkerIsolation(t *testing.T) {
+	requireNative(t, "offline")
+	home, evidence := t.TempDir(), t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("CODEX_HOME", home)
+	workers := [2]string{t.TempDir(), t.TempDir()}
+	for i, worker := range workers {
+		peer := workers[1-i]
+		name := fmt.Sprintf("worker-%d", i)
+		t.Run(name, func(t *testing.T) {
+			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+			defer cancel()
+			s, _, err := open(ctx, worker, filepath.Join(evidence, name), false)
+			if err != nil {
+				t.Fatal(err)
+			}
+			t.Cleanup(func() {
+				if err := s.close(); err != nil {
+					t.Error(err)
+				}
+			})
+			state, err := s.startThread(worker, Defaults().Writer, false)
+			if err != nil {
+				t.Fatal(err)
+			}
+			allowed := filepath.Join(worker, "own")
+			reply, err := s.command(worker, []string{"/bin/sh", "-c", `set -C; printf 'ready\n' > "$1"`, "nstack-probe", allowed},
+				state.Sandbox, nil)
+			if err != nil || *reply.ExitCode != 0 {
+				t.Fatalf("native writer could not write into its own checkout: %v", err)
+			}
+			if data, err := os.ReadFile(allowed); err != nil || string(data) != "ready\n" {
+				t.Fatalf("own write = %q, %v", data, err)
+			}
+			link := filepath.Join(worker, "peer")
+			if err := os.Symlink(peer, link); err != nil {
+				t.Fatal(err)
+			}
+			for _, path := range []string{peer, link} {
+				if _, err := s.probeWriteDenied(worker, path, state.Sandbox); err != nil {
+					t.Fatal(err)
+				}
+			}
+			t.Logf("independent thread %s: own write allowed; sibling and linked sibling writes denied", state.Thread.SessionID)
+		})
+	}
 }
 
 func TestNativeOfflineDiscovery(t *testing.T) {

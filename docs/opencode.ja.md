@@ -57,4 +57,6 @@ opencode api delete "/api/debug/location?location%5Bdirectory%5D=$location"
 
 これは操作者主導の手順です。OpenCode 2.4.2 の検証したセッション経路では任意の出力スキーマは強制されず、並列書き込み隔離も未実証です。手動レビューやローカル JSON 検証を Native Automation の代わりにはしません。`nstack review` は Codex を使い、OpenCode Adapter と自動フォールバックはありません。
 
+共有 OpenCode サービスでの書き込みは直列化します。Git worktree とセッション単位の編集権限は担当の管理に役立ちますが、G5 の検証（[#12](https://github.com/natori-hrj/nstack/issues/12)）ではファイルシステム隔離とプロセスツリー全体の終了を立証できませんでした。並列書き込みの事前検証にはなりません。[Codex の経路](codex.ja.md#独立タスクの並列実行)は明示的に選ぶ別の手順です。
+
 [OpenCode スキル](https://opencode.ai/docs/skills) · [エージェント](https://opencode.ai/docs/agents) · [モデル](https://opencode.ai/docs/models)

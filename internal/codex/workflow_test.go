@@ -96,6 +96,7 @@ func TestReviewProtocolContract(t *testing.T) {
 		{"unauthenticated", writer, "no authenticated account", 0, 0},
 		{"model", writer, "absent from the active model catalog", 0, 0},
 		{"permission", writer, "permitted writing", 0, 0},
+		{"writer-permission", writer, "permitted writing", 0, 0},
 		{"mcp-forced", writer, "MCP overrides did not take effect", 0, 0},
 		{"gate-scratch", writer, "could not verify quality gate scratch writes", 0, 0},
 		{"wrong-policy", writer, "unexpected sandbox policy", 0, 0},
