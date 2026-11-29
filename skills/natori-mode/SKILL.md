@@ -9,4 +9,4 @@ Read only the applicable playbook: [bug fix](./playbooks/bug-fix.md), [feature](
 
 Use native harness controls first. Proceed with authorized, reversible work; test a premise you can settle locally instead of asking. Stop affected work if a required capability, approval, or playbook is missing. Use `setup-nstack` when a role or access route needs verification.
 
-Record the base, exact candidate (diff and untracked inputs or revision), checks, reviewer and gaps. Repeat affected checks and review after changes; run required gates on the final candidate. Distinguish local, CI and provider evidence. Follow project delivery authorization and [workspace cleanup](./playbooks/refactoring.md#workspace-cleanup).
+Finish once the acceptance check and required gates pass on the final change; report remaining limitations briefly.

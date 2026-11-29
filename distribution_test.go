@@ -94,6 +94,35 @@ func TestDistributionCatalog(t *testing.T) {
 	}
 }
 
+func TestLightweightWorkflowSkills(t *testing.T) {
+	for path, required := range map[string][]string{
+		"skills/interrogate/SKILL.md": {
+			"nstack_review only when the parent session is already read-only",
+			"separate Codex CLI session with --sandbox read-only",
+			"After two failed fixes on the same premise, apply $principle-attack-the-premise",
+		},
+		"skills/natori-mode/SKILL.md": {
+			"Codebase First",
+			"Finish once the acceptance check and required gates pass on the final change; report remaining limitations briefly.",
+		},
+	} {
+		text := string(readFile(t, path))
+		for _, phrase := range required {
+			if !strings.Contains(text, phrase) {
+				t.Errorf("%s is missing %q", path, phrase)
+			}
+		}
+		for _, phrase := range []string{
+			"nstack review", "host entrypoint", "review budget", "finding IDs",
+			"UNREVIEWED_FINAL_DIFF", "provider evidence",
+		} {
+			if strings.Contains(text, phrase) {
+				t.Errorf("%s contains removed workflow wording %q", path, phrase)
+			}
+		}
+	}
+}
+
 func TestCodexDistributionMetadata(t *testing.T) {
 	var plugin struct{ Name, Version, Skills string }
 	if err := json.Unmarshal(readFile(t, manifest), &plugin); err != nil {
