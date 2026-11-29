@@ -4,7 +4,7 @@
 
 nstack is an independent Codex adaptation of Lauren Tan (Poteto)’s [pstack 0.15.48](https://github.com/cursor/plugins/tree/b7b93c36be9bcc36a74db438e0fd385d660bc559/pstack), pinned at revision `b7b93c36be9bcc36a74db438e0fd385d660bc559`. The 12 principle `SKILL.md` files retain their original text. The other skills and playbooks are shortened Codex adaptations of upstream workflows. The adapter follows upstream’s Claude Code approach of mapping host terms and capabilities. Upstream generators, hooks, Bun tools, and the PR watcher are outside the distribution.
 
-Codebase First applies upstream’s behavior pin and subtraction to the real code and brief before editing. The router adopts upstream’s autonomy for reversible work within authorization, while project rules still govern delivery and other protected actions. Use the host’s own session, permission and discovery tools when they meet the contract; keep the Codex adapter for the automated contract it enforces.
+Codebase First applies upstream’s behavior pin and subtraction to the real code and brief before editing. The router adopts upstream’s autonomy for reversible work within authorization, while project rules still govern delivery and other protected actions. Use the host’s own session, permission and discovery tools.
 
 [Swarm](https://github.com/cursor/plugins/blob/9e278fe4d4ecd8bfe98b1b79bf4be662efb338cc/pstack/skills/swarm/SKILL.md) and the separate [Orchestrate plugin](https://github.com/cursor/plugins/tree/9e278fe4d4ecd8bfe98b1b79bf4be662efb338cc/orchestrate) inform parallel work: disjoint ownership, dependency-respecting launch, evidence tied to a revision, and independent verification before integration. nstack uses native sessions and Git with an operator coordinating; it does not import Cursor cloud workers, a dispatcher, or a task scheduler.
 
@@ -27,4 +27,4 @@ The root license for the pstack portions of all five ports is MIT. bemoat also c
 1. Compare the recorded revision with the new upstream SHA, including pstack, the generator, manifests, and licenses.
 2. Copy relevant updates to adopted principles from the same relative paths. Apply workflow changes only to the affected Codex skills.
 3. Inspect any new commands or external connections for permissions, destinations, and licensing.
-4. Update the provenance and notices, run `go test -mod=vendor ./...`, and smoke-test the affected behavior.
+4. Update the provenance and notices, and try the affected skills in their host.

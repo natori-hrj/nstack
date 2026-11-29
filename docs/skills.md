@@ -4,7 +4,7 @@
 
 ## Choose a skill
 
-Start with `natori-mode` when you have an outcome but need help choosing a workflow. The host reads the request, repository instructions, worktree state, and existing checks, then defines an acceptance check and reads only the applicable playbook. Use `$name` in Codex and `@name` in [OpenCode](opencode.md). Bug fixes, features, and refactors have dedicated playbooks. Investigation stays read-only, and design uncertainty routes to `architect`. The router can draw on narrower skills or principles as needed.
+Start with `natori-mode` when you have an outcome but need help choosing a workflow. The host reads the request, repository instructions, worktree state, and existing checks, then defines an acceptance check and reads only the applicable playbook. Use `$nstack:name` in [Codex](codex.md) and `@name` in [OpenCode](opencode.md). Bug fixes, features, and refactors have dedicated playbooks. Investigation stays read-only, and design uncertainty routes to `architect`. The router can draw on narrower skills or principles as needed.
 
 For a specific job, invoke its skill directly.
 
@@ -16,7 +16,7 @@ For a specific job, invoke its skill directly.
 
 ## Workflow skills
 
-Each example is a prompt to enter in Codex. The last column describes the handoff or completion point.
+In the examples below, use `$nstack:` in Codex or `@` in OpenCode in place of `$`. The last column describes the handoff or completion point.
 
 | Skill | When to use it and example | Expected result and stopping condition |
 |---|---|---|
@@ -58,9 +58,9 @@ These are decision aids. Apply the relevant principle during a task and use the 
 
 ## Codex models, isolation, and publication
 
-The [example TOMLs](../examples/agents/) use `nstack_implement` with Sol, `nstack_security` with Sol for authorized defensive work, and `nstack_review` with Astra. Configure model and reasoning effort in the installed TOMLs, and subagent concurrency through Codex’s `[agents]` settings. Independently launched CLI sessions need an operator-set limit. Daybreak requires approved access and the appropriate program selection. Stop if a mandatory model is unavailable. Use a read-only parent for the review agent or launch a separate read-only session. The skills work in plain Codex sessions; [`nstack review`](codex.md#automated-independent-review) is optional automation. Consult the [Codex adapter](codex.md) for access and sandbox details.
+The [example TOMLs](../examples/agents/) use `nstack_implement` with Sol, `nstack_security` with Sol for authorized defensive work, and `nstack_review` with Astra. Configure models, reasoning effort, and subagent concurrency in Codex. Daybreak requires approved access and explicit selection. Use a read-only parent for the review agent or launch a separate read-only session. See the [Codex guide](codex.md#optional-roles-and-review).
 
-Give each concurrent writer a separate branch, worktree, and Codex session. Worktree paths alone provide no write restrictions. Check the effective sandbox and leave sibling worktrees out of the writable scope. Apply repository authorization for routine GitHub delivery. Release publication and merging require explicit operator authorization. Cursor Cloud, Bugbot, and Cursor Automations are outside the adapter’s scope.
+Give each concurrent writer a separate branch, worktree, and Codex session. Worktree paths alone provide no write restrictions. Check the effective sandbox and leave sibling worktrees out of the writable scope. Follow repository rules for commits, pushes, and PRs.
 
 ## Other Codex installation options
 
@@ -87,4 +87,4 @@ codex plugin marketplace add /absolute/path/to/local-marketplace
 codex plugin add nstack@nstack-local
 ```
 
-The plugin supplies namespaced skills. Pick `$nstack:natori-mode` or `$nstack:setup-nstack` in the skill picker. Install the custom agent TOMLs separately using the [quick-start instructions](../README.md).
+The plugin supplies namespaced skills. Pick `$nstack:natori-mode` or `$nstack:setup-nstack` in the skill picker. Custom agent TOMLs are optional; see the [Codex guide](codex.md#optional-roles-and-review).
